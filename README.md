@@ -16,6 +16,7 @@ The project uses Python abstract base classes to define what each component can 
 | [`KeyboardHelperInterface`](keyboard_helper/keyboard_helper_interface.py) | [`PyAutoGuiKeyboardHelper`](keyboard_helper/py_auto_gui_keyboard_helper.py) | Presses, holds, and releases keys in the active desktop window. |
 | [`BrowserInterface`](browser/browser_interface.py) | [`SeleniumBrowser`](browser/selenium_browser.py) | Opens the game, starts a round, reads the game state, sends jump and duck commands, and closes the browser session. |
 | [`GameLogicInterface`](game_logic/game_logic_interface.py) | [`GameLogic`](game_logic/game_logic.py) | Takes a `GameState` and returns one `GameAction` through `decide()`. |
+| [`TerminalLogOutputInterface`](terminal_log_output/terminal_log_output_interface.py) | [`FixedWidthTerminalLogOutput`](terminal_log_output/fixed_width_terminal_log_output.py) | Updates a single terminal line through `print(message)`. The default width is 100 characters and shrinks to fit narrower terminals. |
 
 ## Requirements
 

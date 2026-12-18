@@ -6,6 +6,7 @@ from browser import SeleniumBrowser
 from env_provider import EnvConfigProvider
 from game_logic import GameLogic
 from game_runner import GameRunner
+from terminal_log_output import FixedWidthTerminalLogOutput, GameStatusFormatter
 
 
 def main() -> None:
@@ -18,7 +19,11 @@ def main() -> None:
             browser.open_game(game_url)
             browser.start_game()
             runner = GameRunner(browser, GameLogic())
-            runner.play_game()
+
+            output = FixedWidthTerminalLogOutput()
+            for state in runner.play_game():
+                output.print(GameStatusFormatter.format(state))
+
         except (KeyboardInterrupt, InvalidSessionIdException, NoSuchWindowException):
             pass
         print()

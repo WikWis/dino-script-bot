@@ -1,4 +1,5 @@
 import time
+from collections.abc import Iterator
 
 from browser import BrowserInterface, GameState
 from game_logic import GameAction, GameLogicInterface
@@ -9,9 +10,9 @@ class GameRunner:
         self._browser = browser
         self._logic = logic
 
-    def play_game(self) -> None:
+    def play_game(self) -> Iterator[GameState]:
+        """Yield each observed state after applying the corresponding action."""
         previous_action = GameAction.RUN
-        previous_line = ""
 
         while (state := self._browser.get_game_state()) is not None:
             action = self._logic.decide(state)
@@ -19,11 +20,7 @@ class GameRunner:
                 self._change_action(previous_action, action)
                 previous_action = action
 
-            line = self._format_status(state)
-            if line != previous_line:
-                print("\r" + line.ljust(len(previous_line)), end="", flush=True)
-                previous_line = line
-
+            yield state
             time.sleep(0.1 if state.crashed else 0.01)
 
     def _change_action(self, previous: GameAction, action: GameAction) -> None:
@@ -33,12 +30,3 @@ class GameRunner:
             self._browser.jump()
         elif action == GameAction.DUCK:
             self._browser.set_ducking(True)
-
-    @staticmethod
-    def _format_status(state: GameState) -> str:
-        obstacles = ", ".join(
-            f"{item.type} (x={item.x}, y={item.y}, odstęp={item.distance} px)"
-            for item in state.obstacles
-        )
-        status = " | Koniec gry" if state.crashed else ""
-        return f"Wynik: {state.score} | Przeszkody: {obstacles or 'brak'}{status}"
