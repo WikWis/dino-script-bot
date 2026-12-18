@@ -120,6 +120,9 @@ class SeleniumBrowser(BrowserInterface):
         except (InvalidSessionIdException, NoSuchWindowException):
             return None
 
+        if state is None:
+            return None
+
         return GameState(
             score=state["score"],
             obstacles=tuple(Obstacle(**item) for item in state["obstacles"]),
