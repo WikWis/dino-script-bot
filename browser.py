@@ -27,6 +27,10 @@ class GameState:
     score: int
     obstacles: tuple[Obstacle, ...]
     crashed: bool
+    speed: float = 6.0
+    jumping: bool = False
+    dino_width: int = 44
+    fast_falling: bool = False
 
 
 class BrowserInterface(ABC):
@@ -37,6 +41,14 @@ class BrowserInterface(ABC):
     @abstractmethod
     def start_game(self) -> None:
         """Start the game in the controlled tab."""
+
+    @abstractmethod
+    def jump(self) -> None:
+        """Send a single jump command."""
+
+    @abstractmethod
+    def set_ducking(self, enabled: bool) -> None:
+        """Hold or release the down arrow in the game."""
 
     @abstractmethod
     def get_game_state(self) -> GameState | None:
@@ -55,6 +67,10 @@ class SeleniumBrowser(BrowserInterface):
         return {
             score: game.distanceMeter.getActualDistance(Math.ceil(game.distanceRan)),
             crashed: game.crashed,
+            speed: game.currentSpeed,
+            jumping: game.tRex.jumping,
+            dino_width: game.tRex.config.WIDTH,
+            fast_falling: game.tRex.speedDrop,
             obstacles: game.horizon.obstacles.map(obstacle => ({
                 type: obstacle.typeConfig.type,
                 x: obstacle.xPos,
@@ -87,6 +103,17 @@ class SeleniumBrowser(BrowserInterface):
     def start_game(self) -> None:
         self._driver.find_element(By.TAG_NAME, "body").send_keys(Keys.SPACE)
 
+    def jump(self) -> None:
+        webdriver.ActionChains(self._driver).send_keys(Keys.SPACE).perform()
+
+    def set_ducking(self, enabled: bool) -> None:
+        actions = webdriver.ActionChains(self._driver)
+        if enabled:
+            actions.key_down(Keys.ARROW_DOWN)
+        else:
+            actions.key_up(Keys.ARROW_DOWN)
+        actions.perform()
+
     def get_game_state(self) -> GameState | None:
         try:
             state = self._driver.execute_script(self._READ_STATE)
@@ -97,6 +124,10 @@ class SeleniumBrowser(BrowserInterface):
             score=state["score"],
             obstacles=tuple(Obstacle(**item) for item in state["obstacles"]),
             crashed=state["crashed"],
+            speed=state["speed"],
+            jumping=state["jumping"],
+            dino_width=state["dino_width"],
+            fast_falling=state["fast_falling"],
         )
 
     def close(self) -> None:

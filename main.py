@@ -1,30 +1,9 @@
-import time
 from contextlib import closing
 
-from browser import BrowserInterface, SeleniumBrowser
+from browser import SeleniumBrowser
 from env_provider import EnvConfigProvider
-
-
-def monitor_game(browser: BrowserInterface) -> None:
-
-    previous_line = ""
-
-    while (state := browser.get_game_state()) is not None:
-
-        obstacles = ", ".join(
-            f"{item.type} (x={item.x}, y={item.y}, odstęp={item.distance} px)"
-            for item in state.obstacles
-        )
-
-        status = " | Koniec gry" if state.crashed else ""
-
-        line = f"Wynik: {state.score} | Przeszkody: {obstacles or 'brak'}{status}"
-
-        if line != previous_line:
-            print("\r" + line.ljust(len(previous_line)), end="", flush=True)
-            previous_line = line
-
-        time.sleep(0.1)
+from game_logic import RuleBasedGameLogic
+from game_runner import GameRunner
 
 
 def main() -> None:
@@ -35,8 +14,9 @@ def main() -> None:
     with closing(SeleniumBrowser()) as browser:
         browser.open_game(game_url)
         browser.start_game()
+        runner = GameRunner(browser, RuleBasedGameLogic())
         try:
-            monitor_game(browser)
+            runner.play_game()
         except KeyboardInterrupt:
             pass
         print()
