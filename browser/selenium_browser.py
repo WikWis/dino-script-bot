@@ -1,7 +1,12 @@
 from shutil import which
 
 from selenium import webdriver
-from selenium.common.exceptions import InvalidSessionIdException, NoSuchWindowException
+from selenium.common.exceptions import (
+    InvalidSessionIdException,
+    NoAlertPresentException,
+    NoSuchWindowException,
+    UnexpectedAlertPresentException,
+)
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
@@ -71,9 +76,30 @@ class SeleniumBrowser(BrowserInterface):
             actions.key_up(Keys.ARROW_DOWN)
         actions.perform()
 
+    def _dismiss_alert(self) -> bool:
+        try:
+            self._driver.switch_to.alert.dismiss()
+        except NoAlertPresentException:
+            return False
+        return True
+
+    def _read_state(self) -> dict | None:
+        for _ in range(3):
+            try:
+                state = self._driver.execute_script(self._READ_STATE)
+            except UnexpectedAlertPresentException:
+                # Chrome may already have dismissed the alert before reporting it.
+                self._dismiss_alert()
+                continue
+
+            # An alert opened during script execution can also produce a null result.
+            if state is not None or not self._dismiss_alert():
+                return state
+        return None
+
     def get_game_state(self) -> GameState | None:
         try:
-            state = self._driver.execute_script(self._READ_STATE)
+            state = self._read_state()
         except (InvalidSessionIdException, NoSuchWindowException):
             return None
 
