@@ -1,2 +1,3 @@
 PyAutoGUI
 python-dotenv==1.2.4
+selenium==4.55.0
