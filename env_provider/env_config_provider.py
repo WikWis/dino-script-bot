@@ -1,17 +1,12 @@
-from abc import ABC, abstractmethod
 from pathlib import Path
 
 from dotenv import dotenv_values
 
-
-class ConfigProviderInterface(ABC):
-    @abstractmethod
-    def get_game_url(self) -> str:
-        """Return the configured game URL."""
+from .config_provider_interface import ConfigProviderInterface
 
 
 class EnvConfigProvider(ConfigProviderInterface):
-    def __init__(self, env_file: Path = Path(__file__).with_name(".env")) -> None:
+    def __init__(self, env_file: Path = Path(__file__).parent.parent / ".env") -> None:
         self._env_file = env_file
 
     def get_game_url(self) -> str:

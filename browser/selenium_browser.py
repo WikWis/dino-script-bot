@@ -1,5 +1,3 @@
-from abc import ABC, abstractmethod
-from dataclasses import dataclass
 from shutil import which
 
 from selenium import webdriver
@@ -9,54 +7,9 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 
-
-@dataclass(frozen=True)
-class Obstacle:
-    """One cactus group or bird, in game canvas pixels."""
-
-    type: str
-    x: int
-    y: int
-    width: int
-    height: int
-    distance: int  # Horizontal gap from the dinosaur's right edge.
-
-
-@dataclass(frozen=True)
-class GameState:
-    score: int
-    obstacles: tuple[Obstacle, ...]
-    crashed: bool
-    speed: float = 6.0
-    jumping: bool = False
-    dino_width: int = 44
-    fast_falling: bool = False
-
-
-class BrowserInterface(ABC):
-    @abstractmethod
-    def open_game(self, url: str) -> None:
-        """Open the game and wait until it is ready."""
-
-    @abstractmethod
-    def start_game(self) -> None:
-        """Start the game in the controlled tab."""
-
-    @abstractmethod
-    def jump(self) -> None:
-        """Send a single jump command."""
-
-    @abstractmethod
-    def set_ducking(self, enabled: bool) -> None:
-        """Hold or release the down arrow in the game."""
-
-    @abstractmethod
-    def get_game_state(self) -> GameState | None:
-        """Read one frame, or return None if the browser was closed."""
-
-    @abstractmethod
-    def close(self) -> None:
-        """Close the browser session."""
+from .browser_interface import BrowserInterface
+from .game_state import GameState
+from .obstacle import Obstacle
 
 
 class SeleniumBrowser(BrowserInterface):
