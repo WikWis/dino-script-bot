@@ -1,5 +1,3 @@
-from abc import abstractmethod
-
 from browser import GameState, Obstacle
 
 from .game_action import GameAction
@@ -7,6 +5,13 @@ from .game_logic_interface import GameLogicInterface
 
 
 class GameLogic(GameLogicInterface):
+    # Chrome Dino reports speed in pixels per nominal frame (60 FPS).
+    REACTION_FRAMES = 11
+    LANDING_LEAD_FRAMES = 4
+    CLOSE_GAP_FRAMES = 22
+    STANDING_TOP = 93
+    DUCKING_TOP = 115
+
     def decide(self, state: GameState) -> GameAction:
         if state.crashed:
             return GameAction.RUN
@@ -24,8 +29,33 @@ class GameLogic(GameLogicInterface):
         return GameAction.RUN
 
     def _in_air(self, state: GameState) -> GameAction:
+        # Down in mid-air accelerates the descent. Start only near the
+        # trailing edge of the current obstacle when another one is close.
+        if state.fast_falling:
+            return GameAction.DUCK
+        clearing = any(
+            0 < item.distance + item.width + state.dino_width
+            <= state.speed * self.LANDING_LEAD_FRAMES
+            for item in state.obstacles
+        )
+        if clearing and any(
+            0 < item.distance <= state.speed * self.CLOSE_GAP_FRAMES
+            for item in state.obstacles
+        ):
+            return GameAction.DUCK
         return GameAction.RUN
 
-    @abstractmethod
     def _action_for_obstacle(self, state: GameState, obstacle: Obstacle) -> GameAction:
-        """Choose how to handle a single obstacle."""
+        if obstacle.distance > state.speed * self.REACTION_FRAMES:
+            return GameAction.RUN
+
+        if obstacle.type == "PTERODACTYL":
+            bottom = obstacle.y + obstacle.height
+            if bottom <= self.STANDING_TOP:
+                return GameAction.RUN
+            if bottom <= self.DUCKING_TOP:
+                return GameAction.DUCK
+        elif obstacle.type not in ("CACTUS_SMALL", "CACTUS_LARGE"):
+            return GameAction.RUN
+
+        return GameAction.JUMP

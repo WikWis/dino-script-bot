@@ -4,7 +4,7 @@ from selenium.common.exceptions import InvalidSessionIdException, NoSuchWindowEx
 
 from browser import SeleniumBrowser
 from env_provider import EnvConfigProvider
-from game_logic import RuleBasedGameLogic
+from game_logic import GameLogic
 from game_runner import GameRunner
 
 
@@ -17,7 +17,7 @@ def main() -> None:
         try:
             browser.open_game(game_url)
             browser.start_game()
-            runner = GameRunner(browser, RuleBasedGameLogic())
+            runner = GameRunner(browser, GameLogic())
             runner.play_game()
         except (KeyboardInterrupt, InvalidSessionIdException, NoSuchWindowException):
             pass
