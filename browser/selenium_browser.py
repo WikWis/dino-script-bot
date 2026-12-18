@@ -39,6 +39,10 @@ class SeleniumBrowser(BrowserInterface):
         if options is None:
             options = webdriver.ChromeOptions()
             options.page_load_strategy = "eager"
+        # Close leaderboard alerts without interrupting the next WebDriver command.
+        if options.unhandled_prompt_behavior is None:
+            options.unhandled_prompt_behavior = "dismiss"
+
         # Ubuntu's Chromium snap ships a driver under a nonstandard name.
         driver_path = which("chromedriver") or which("chromium.chromedriver")
         self._driver = webdriver.Chrome(service=Service(driver_path), options=options)
