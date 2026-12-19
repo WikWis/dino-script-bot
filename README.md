@@ -1,35 +1,40 @@
-# Dino Script Bot
+# 🦖 Dino Script Bot
 
-## Introduction
+A Python bot that plays [Chrome Dino](https://chromedino.com/) automatically. It reads the game state through Selenium and decides when to jump over cacti, duck under birds, or keep running as the game speeds up.
 
-Dino Script is a Python bot that plays [Chrome Dino](https://chromedino.com/) automatically. Its goal is to keep the Dino running for as long as possible.
+## ✨ Technologies
 
-I’m also using this project to learn how to work with an AI agent while developing software.
+- `Python 3.10+`
+- `Selenium WebDriver`
 
-## Interfaces
+## 🚀 Features
 
-The project uses Python abstract base classes to define what each component can do.
+- Automatic game startup in Chrome or Chromium
+- Jump timing that adjusts to the running speed
+- Different reactions to low, medium, and high-flying birds
+- Faster landings between closely spaced obstacles
+- Live score and obstacle distances on a single terminal line
+
+## 📍 The Process
+
+I built this project to learn how to work with an **AI coding agent**. I designed the project structure, wrote the interfaces, and chose a rule-based approach for playing the game. Implementation was generated using Astra 6.3.
+
+
+### 🧩 Interfaces
 
 | Interface | Implementation | Responsibility |
 | --- | --- | --- |
-| [`ConfigProviderInterface`](env_provider/config_provider_interface.py) | [`EnvConfigProvider`](env_provider/env_config_provider.py) | Provides the game URL through `get_game_url()`. The current implementation reads `GAME_URL` from `.env`. |
-| [`KeyboardHelperInterface`](keyboard_helper/keyboard_helper_interface.py) | [`PyAutoGuiKeyboardHelper`](keyboard_helper/py_auto_gui_keyboard_helper.py) | Presses, holds, and releases keys in the active desktop window. |
-| [`BrowserInterface`](browser/browser_interface.py) | [`SeleniumBrowser`](browser/selenium_browser.py) | Opens the game, starts a round, reads the game state, sends jump and duck commands, and closes the browser session. |
-| [`GameLogicInterface`](game_logic/game_logic_interface.py) | [`GameLogic`](game_logic/game_logic.py) | Takes a `GameState` and returns one `GameAction` through `decide()`. |
-| [`TerminalLogOutputInterface`](terminal_log_output/terminal_log_output_interface.py) | [`FixedWidthTerminalLogOutput`](terminal_log_output/fixed_width_terminal_log_output.py) | Updates a single terminal line through `print(message)`. The default width is 100 characters and shrinks to fit narrower terminals. |
+| [`ConfigProviderInterface`](env_provider/config_provider_interface.py) | [`EnvConfigProvider`](env_provider/env_config_provider.py) | Reads `GAME_URL` from `.env`. |
+| [`BrowserInterface`](browser/browser_interface.py) | [`SeleniumBrowser`](browser/selenium_browser.py) | Opens the game, reads its state, and sends keystrokes to the game tab. |
+| [`GameLogicInterface`](game_logic/game_logic_interface.py) | [`GameLogic`](game_logic/game_logic.py) | Chooses an action based on speed, obstacle position, and the Dino's current movement. |
+| [`TerminalLogOutputInterface`](terminal_log_output/terminal_log_output_interface.py) | [`FixedWidthTerminalLogOutput`](terminal_log_output/fixed_width_terminal_log_output.py) | Updates the score and obstacle information on one terminal line. |
+| [`KeyboardHelperInterface`](keyboard_helper/keyboard_helper_interface.py) | [`PyAutoGuiKeyboardHelper`](keyboard_helper/py_auto_gui_keyboard_helper.py) | Provides optional desktop keyboard controls through PyAutoGUI. The game loop uses Selenium directly. |
 
-## Requirements
-
-Requirements to run:
-
-- Python 3.10
-- Browser: Chrome or Chromium
-
-## Run the bot
+## 🚦 Running the Project
 
 ```bash
 # Clone project (alternatively you can download zip)
-git clone https://github.com/WikWis/dino-script-bot.git dino-script-bot
+git clone https://github.com/WikWis/dino-script-bot.git
 cd dino-script-bot
 
 # Set up project
@@ -42,6 +47,6 @@ cp -n .env.example .env
 python main.py
 ```
 
-## Authorship
+## 🎞️ Preview
 
-I designed the project structure and came up with the approach to solving the problem (wrote interfaces). Astra 6.3 generated the code.
+![Dino Script Bot playing Chrome Dino](./img/preview.gif)
