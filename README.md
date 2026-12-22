@@ -28,7 +28,6 @@ I built this project to learn how to work with an **AI coding agent**. I designe
 | [`BrowserInterface`](browser/browser_interface.py) | [`SeleniumBrowser`](browser/selenium_browser.py) | Opens the game, reads its state, and sends keystrokes to the game tab. |
 | [`GameLogicInterface`](game_logic/game_logic_interface.py) | [`GameLogic`](game_logic/game_logic.py) | Chooses an action based on speed, obstacle position, and the Dino's current movement. |
 | [`TerminalLogOutputInterface`](terminal_log_output/terminal_log_output_interface.py) | [`FixedWidthTerminalLogOutput`](terminal_log_output/fixed_width_terminal_log_output.py) | Updates the score and obstacle information on one terminal line. |
-| [`KeyboardHelperInterface`](keyboard_helper/keyboard_helper_interface.py) | [`PyAutoGuiKeyboardHelper`](keyboard_helper/py_auto_gui_keyboard_helper.py) | Provides optional desktop keyboard controls through PyAutoGUI. The game loop uses Selenium directly. |
 
 ## 🚦 Running the Project
 
